@@ -1,0 +1,529 @@
+{
+  "dataset": {
+    "name": "Heart Failure Prediction (fedesoriano, Kaggle)",
+    "n_samples": 918,
+    "n_features": 11,
+    "positive_rate": 0.5534,
+    "split": {
+      "test_size": 0.3,
+      "stratify": true,
+      "random_state": 42,
+      "n_train": 642,
+      "n_test": 276
+    }
+  },
+  "evaluation": {
+    "cv_folds": 5,
+    "selection_metric": "f1",
+    "metrics": [
+      "accuracy",
+      "precision",
+      "recall",
+      "f1",
+      "roc_auc"
+    ]
+  },
+  "final_model": {
+    "key": "logistic_regression",
+    "name": "Regressão Logística",
+    "params": {
+      "alpha": 10.0,
+      "cholesterol_indicator": true
+    },
+    "threshold_default": 0.5,
+    "threshold_high_recall": 0.4,
+    "trained_on": "train",
+    "artifact": "pipeline.joblib",
+    "features": {
+      "numeric": [
+        "Age",
+        "RestingBP",
+        "Cholesterol",
+        "MaxHR",
+        "Oldpeak",
+        "FastingBS"
+      ],
+      "categorical": {
+        "Sex": [
+          "F",
+          "M"
+        ],
+        "ChestPainType": [
+          "ASY",
+          "ATA",
+          "NAP",
+          "TA"
+        ],
+        "RestingECG": [
+          "LVH",
+          "Normal",
+          "ST"
+        ],
+        "ExerciseAngina": [
+          "N",
+          "Y"
+        ],
+        "ST_Slope": [
+          "Down",
+          "Flat",
+          "Up"
+        ]
+      }
+    },
+    "versions": {
+      "python": "3.13.15",
+      "scikit_learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  },
+  "models": [
+    {
+      "key": "naive_bayes",
+      "name": "Naive Bayes",
+      "group": "tuned",
+      "params": {
+        "var_smoothing": 0.001,
+        "cholesterol_indicator": true
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8536,
+          "std": 0.0329
+        },
+        "precision": {
+          "mean": 0.8684,
+          "std": 0.0362
+        },
+        "recall": {
+          "mean": 0.8676,
+          "std": 0.0303
+        },
+        "f1": {
+          "mean": 0.8677,
+          "std": 0.0292
+        },
+        "roc_auc": {
+          "mean": 0.91,
+          "std": 0.0235
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.8841,
+        "precision": 0.8954,
+        "recall": 0.8954,
+        "f1": 0.8954,
+        "roc_auc": 0.9177,
+        "confusion_matrix": {
+          "tn": 107,
+          "fp": 16,
+          "fn": 16,
+          "tp": 137
+        }
+      },
+      "test_high_recall": {
+        "threshold": 0.4,
+        "accuracy": 0.8804,
+        "precision": 0.8896,
+        "recall": 0.8954,
+        "f1": 0.8925,
+        "roc_auc": 0.9177,
+        "confusion_matrix": {
+          "tn": 106,
+          "fp": 17,
+          "fn": 16,
+          "tp": 137
+        }
+      }
+    },
+    {
+      "key": "knn",
+      "name": "KNN",
+      "group": "tuned",
+      "params": {
+        "metric": "manhattan",
+        "n_neighbors": 10,
+        "weights": "uniform",
+        "cholesterol_indicator": true
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8645,
+          "std": 0.0369
+        },
+        "precision": {
+          "mean": 0.8756,
+          "std": 0.0436
+        },
+        "recall": {
+          "mean": 0.8817,
+          "std": 0.029
+        },
+        "f1": {
+          "mean": 0.8783,
+          "std": 0.0324
+        },
+        "roc_auc": {
+          "mean": 0.9105,
+          "std": 0.0281
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.8949,
+        "precision": 0.8875,
+        "recall": 0.9281,
+        "f1": 0.9073,
+        "roc_auc": 0.9478,
+        "confusion_matrix": {
+          "tn": 105,
+          "fp": 18,
+          "fn": 11,
+          "tp": 142
+        }
+      },
+      "test_high_recall": {
+        "threshold": 0.4,
+        "accuracy": 0.8877,
+        "precision": 0.872,
+        "recall": 0.9346,
+        "f1": 0.9022,
+        "roc_auc": 0.9478,
+        "confusion_matrix": {
+          "tn": 102,
+          "fp": 21,
+          "fn": 10,
+          "tp": 143
+        }
+      }
+    },
+    {
+      "key": "logistic_regression",
+      "name": "Regressão Logística",
+      "group": "tuned",
+      "params": {
+        "alpha": 10.0,
+        "cholesterol_indicator": true
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8598,
+          "std": 0.0297
+        },
+        "precision": {
+          "mean": 0.8638,
+          "std": 0.0345
+        },
+        "recall": {
+          "mean": 0.8873,
+          "std": 0.0199
+        },
+        "f1": {
+          "mean": 0.8752,
+          "std": 0.0254
+        },
+        "roc_auc": {
+          "mean": 0.9193,
+          "std": 0.0291
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.8841,
+        "precision": 0.8903,
+        "recall": 0.902,
+        "f1": 0.8961,
+        "roc_auc": 0.9372,
+        "confusion_matrix": {
+          "tn": 106,
+          "fp": 17,
+          "fn": 15,
+          "tp": 138
+        }
+      },
+      "test_high_recall": {
+        "threshold": 0.4,
+        "accuracy": 0.8841,
+        "precision": 0.8667,
+        "recall": 0.9346,
+        "f1": 0.8994,
+        "roc_auc": 0.9372,
+        "confusion_matrix": {
+          "tn": 101,
+          "fp": 22,
+          "fn": 10,
+          "tp": 143
+        }
+      }
+    },
+    {
+      "key": "random_forest",
+      "name": "Random Forest",
+      "group": "tuned",
+      "params": {
+        "max_depth": 4,
+        "max_features": 0.5,
+        "min_samples_leaf": 3,
+        "n_estimators": 200,
+        "cholesterol_indicator": true
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8567,
+          "std": 0.0322
+        },
+        "precision": {
+          "mean": 0.8484,
+          "std": 0.0399
+        },
+        "recall": {
+          "mean": 0.9042,
+          "std": 0.0187
+        },
+        "f1": {
+          "mean": 0.8751,
+          "std": 0.0265
+        },
+        "roc_auc": {
+          "mean": 0.92,
+          "std": 0.0239
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.8986,
+        "precision": 0.8931,
+        "recall": 0.9281,
+        "f1": 0.9103,
+        "roc_auc": 0.9396,
+        "confusion_matrix": {
+          "tn": 106,
+          "fp": 17,
+          "fn": 11,
+          "tp": 142
+        }
+      },
+      "test_high_recall": {
+        "threshold": 0.4,
+        "accuracy": 0.8696,
+        "precision": 0.8382,
+        "recall": 0.9477,
+        "f1": 0.8896,
+        "roc_auc": 0.9396,
+        "confusion_matrix": {
+          "tn": 95,
+          "fp": 28,
+          "fn": 8,
+          "tp": 145
+        }
+      }
+    },
+    {
+      "key": "gradient_boosting",
+      "name": "Gradient Boosting",
+      "group": "tuned",
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "n_estimators": 200,
+        "cholesterol_indicator": true
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8505,
+          "std": 0.0319
+        },
+        "precision": {
+          "mean": 0.8541,
+          "std": 0.038
+        },
+        "recall": {
+          "mean": 0.8817,
+          "std": 0.0261
+        },
+        "f1": {
+          "mean": 0.8673,
+          "std": 0.0274
+        },
+        "roc_auc": {
+          "mean": 0.9179,
+          "std": 0.0274
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.9058,
+        "precision": 0.8994,
+        "recall": 0.9346,
+        "f1": 0.9167,
+        "roc_auc": 0.9382,
+        "confusion_matrix": {
+          "tn": 107,
+          "fp": 16,
+          "fn": 10,
+          "tp": 143
+        }
+      },
+      "test_high_recall": {
+        "threshold": 0.4,
+        "accuracy": 0.8949,
+        "precision": 0.878,
+        "recall": 0.9412,
+        "f1": 0.9085,
+        "roc_auc": 0.9382,
+        "confusion_matrix": {
+          "tn": 103,
+          "fp": 20,
+          "fn": 9,
+          "tp": 144
+        }
+      }
+    },
+    {
+      "key": "original_naive_bayes",
+      "name": "NB (original)",
+      "group": "original_method",
+      "params": {},
+      "cv": {
+        "accuracy": {
+          "mean": 0.8349,
+          "std": 0.0488
+        },
+        "precision": {
+          "mean": 0.8617,
+          "std": 0.0509
+        },
+        "recall": {
+          "mean": 0.8366,
+          "std": 0.0414
+        },
+        "f1": {
+          "mean": 0.8488,
+          "std": 0.0442
+        },
+        "roc_auc": {
+          "mean": 0.9058,
+          "std": 0.0339
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.8804,
+        "precision": 0.8896,
+        "recall": 0.8954,
+        "f1": 0.8925,
+        "roc_auc": 0.9228,
+        "confusion_matrix": {
+          "tn": 106,
+          "fp": 17,
+          "fn": 16,
+          "tp": 137
+        }
+      },
+      "test_high_recall": null
+    },
+    {
+      "key": "original_knn_k5_unscaled",
+      "name": "KNN k=5 (original, sem escala)",
+      "group": "original_method",
+      "params": {},
+      "cv": {
+        "accuracy": {
+          "mean": 0.6776,
+          "std": 0.0254
+        },
+        "precision": {
+          "mean": 0.708,
+          "std": 0.028
+        },
+        "recall": {
+          "mean": 0.7127,
+          "std": 0.0414
+        },
+        "f1": {
+          "mean": 0.7094,
+          "std": 0.024
+        },
+        "roc_auc": {
+          "mean": 0.7296,
+          "std": 0.0305
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.7029,
+        "precision": 0.732,
+        "recall": 0.732,
+        "f1": 0.732,
+        "roc_auc": 0.7614,
+        "confusion_matrix": {
+          "tn": 82,
+          "fp": 41,
+          "fn": 41,
+          "tp": 112
+        }
+      },
+      "test_high_recall": null
+    },
+    {
+      "key": "original_knn_k5_scaled",
+      "name": "KNN k=5 (original, com escala)",
+      "group": "original_method",
+      "params": {},
+      "cv": {
+        "accuracy": {
+          "mean": 0.8381,
+          "std": 0.0369
+        },
+        "precision": {
+          "mean": 0.8676,
+          "std": 0.0475
+        },
+        "recall": {
+          "mean": 0.8366,
+          "std": 0.0316
+        },
+        "f1": {
+          "mean": 0.8513,
+          "std": 0.0333
+        },
+        "roc_auc": {
+          "mean": 0.8943,
+          "std": 0.0317
+        }
+      },
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.8804,
+        "precision": 0.8947,
+        "recall": 0.8889,
+        "f1": 0.8918,
+        "roc_auc": 0.9199,
+        "confusion_matrix": {
+          "tn": 107,
+          "fp": 16,
+          "fn": 17,
+          "tp": 136
+        }
+      },
+      "test_high_recall": null
+    }
+  ],
+  "original_report": {
+    "note": "Valores do relatório original (PUC-Campinas, 2025): outro split e k escolhido no teste; não diretamente comparáveis.",
+    "models": [
+      {
+        "name": "Naive Bayes",
+        "accuracy": 0.8478,
+        "precision": 0.866,
+        "recall": 0.842
+      },
+      {
+        "name": "KNN (k=5)",
+        "accuracy": 0.8696,
+        "precision": 0.887,
+        "recall": 0.863
+      }
+    ]
+  }
+}
