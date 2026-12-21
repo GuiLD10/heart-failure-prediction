@@ -38,6 +38,23 @@ Tudo fica dentro de um `Pipeline` do scikit-learn junto com o modelo, ajustado s
 - **Categóricas nominais** (`Sex, ChestPainType, RestingECG, ExerciseAngina, ST_Slope`): `OneHotEncoder(handle_unknown="ignore")` no lugar do Label Encoding do projeto original.
 - O pipeline usa apenas classes do scikit-learn, então pode ser salvo com `joblib` e carregado na API sem código extra.
 
+## Resultados
+
+Hiperparâmetros escolhidos por `GridSearchCV` com validação cruzada estratificada (5 folds) **só no treino**, usando F1 como critério. O teste (276 amostras) foi usado uma única vez, no final. Detalhes na Fase 3 do notebook.
+
+| Modelo | F1 (CV) | ROC-AUC (CV) | Acurácia (teste) | Precisão (teste) | Recall (teste) | F1 (teste) | ROC-AUC (teste) |
+|---|---|---|---|---|---|---|---|
+| Naive Bayes | 0,868 ± 0,029 | 0,910 | 0,884 | 0,895 | 0,895 | 0,895 | 0,918 |
+| KNN (k=10, Manhattan) | 0,878 ± 0,032 | 0,910 | 0,895 | 0,888 | 0,928 | 0,907 | 0,948 |
+| Regressão Logística | 0,875 ± 0,025 | 0,919 | 0,884 | 0,890 | 0,902 | 0,896 | 0,937 |
+| Random Forest | 0,875 ± 0,026 | 0,920 | 0,899 | 0,893 | 0,928 | 0,910 | 0,940 |
+| Gradient Boosting | 0,867 ± 0,027 | 0,918 | 0,906 | 0,899 | 0,935 | 0,917 | 0,938 |
+| *KNN k=5, método original sem escalonamento* | *0,709 ± 0,024* | *0,730* | *0,703* | *0,732* | *0,732* | *0,732* | *0,761* |
+
+- Em validação cruzada, os modelos ajustados **empatam dentro do desvio entre folds**; a maior diferença vem do pré-processamento, não do algoritmo.
+- Baixar o limiar de decisão de 0,5 para 0,4 aumenta o recall (menos falsos negativos) em troca de um pouco de precisão. Em triagem médica, esse trade-off costuma valer a pena.
+- Projeto original (KNN k=5, outro split, k escolhido no teste): acurácia 0,870, precisão 0,887, recall 0,863.
+
 ## Como rodar
 
 ```bash
@@ -47,4 +64,4 @@ pip install -r requirements.txt
 jupyter notebook notebooks/
 ```
 
-*(Em construção: resultados dos modelos, API e interface serão adicionados nas próximas fases.)*
+*(Em construção: API e interface serão adicionadas nas próximas fases.)*
