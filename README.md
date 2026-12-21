@@ -55,6 +55,23 @@ Hiperparâmetros escolhidos por `GridSearchCV` com validação cruzada estratifi
 - Baixar o limiar de decisão de 0,5 para 0,4 aumenta o recall (menos falsos negativos) em troca de um pouco de precisão. Em triagem médica, esse trade-off costuma valer a pena.
 - Projeto original (KNN k=5, outro split, k escolhido no teste): acurácia 0,870, precisão 0,887, recall 0,863.
 
+## Modelo final
+
+**Regressão Logística** (`alpha = 10`, com indicador de colesterol faltante), escolhida por empatar com os melhores em validação cruzada, produzir probabilidades contínuas (exibidas na interface) e ser interpretável pelos coeficientes.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `backend/models/pipeline.joblib` | pipeline completo (pré-processamento + modelo), recebe as 11 features brutas |
+| `backend/models/metrics.json` | métricas de CV e teste de todos os modelos, limiares (0,5 padrão; 0,4 para priorizar recall), categorias aceitas e versões |
+
+Para conferir o modelo salvo fora do notebook:
+
+```bash
+python backend/scripts/check_model.py
+```
+
+> O pipeline foi salvo com scikit-learn 1.10.0; carregue-o com a mesma versão.
+
 ## Como rodar
 
 ```bash
