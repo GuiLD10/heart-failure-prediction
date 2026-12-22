@@ -72,7 +72,36 @@ python backend/scripts/check_model.py
 
 > O pipeline foi salvo com scikit-learn 1.10.0; carregue-o com a mesma versão.
 
+## API (FastAPI)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/health` | verificação simples: status, modelo carregado e versão do scikit-learn |
+| `POST` | `/predict` | recebe as 11 variáveis e retorna `prediction` (0/1) e `probability` |
+| `GET` | `/metrics` | métricas de todos os modelos (conteúdo de `metrics.json`) |
+
+O corpo do `/predict` usa os mesmos nomes das colunas do dataset, validados pelo Pydantic: faixas plausíveis nas numéricas e valores permitidos nas categóricas. Campos extras são rejeitados. `RestingBP` e `Cholesterol` aceitam `null` quando o exame não foi feito.
+
+```json
+POST /predict?mode=default
+{
+  "Age": 58, "Sex": "M", "ChestPainType": "ASY", "RestingBP": 140, "Cholesterol": 230,
+  "FastingBS": 1, "RestingECG": "Normal", "MaxHR": 120, "ExerciseAngina": "Y",
+  "Oldpeak": 1.5, "ST_Slope": "Flat"
+}
+```
+
+```json
+{ "prediction": 1, "probability": 0.9531, "threshold": 0.5, "mode": "default", "model": "Regressão Logística" }
+```
+
+Use `mode=high_recall` para o limiar 0,4, que reduz falsos negativos.
+
+Variáveis de ambiente: `CORS_ORIGINS` (lista separada por vírgula; padrão `http://localhost:5173`) e `MODELS_DIR` (padrão `backend/models`).
+
 ## Como rodar
+
+### Notebooks
 
 ```bash
 python -m venv .venv
@@ -81,4 +110,13 @@ pip install -r requirements.txt
 jupyter notebook notebooks/
 ```
 
-*(Em construção: API e interface serão adicionadas nas próximas fases.)*
+### API
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload    # http://localhost:8000/docs
+pytest                           # testes da API
+```
+
+*(Em construção: a interface web será adicionada na próxima fase.)*
