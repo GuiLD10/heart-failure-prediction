@@ -8,6 +8,7 @@ Documentação interativa: http://localhost:8000/docs
 
 import json
 import logging
+import math
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -17,7 +18,10 @@ import joblib
 import pandas as pd
 import sklearn
 from fastapi import FastAPI, Query, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .schemas import HealthResponse, PatientInput, PredictionResponse
 
@@ -72,6 +76,27 @@ app.add_middleware(
 )
 
 
+def _json_safe(value: Any) -> Any:
+    """Troca floats não finitos (NaN, ±Infinity) por texto, para caberem em JSON."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(v) for v in value]
+    return value
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Mesma resposta 422 do FastAPI, mas sem quebrar (500) quando o valor recebido é NaN/Infinity.
+
+    O json do Python aceita NaN e Infinity; o Pydantic os rejeita, mas o handler padrão
+    repete o valor recebido no erro, e esse valor não é serializável em JSON.
+    """
+    return JSONResponse(status_code=422, content={"detail": _json_safe(jsonable_encoder(exc.errors()))})
+
+
 def to_dataframe(patient: PatientInput) -> pd.DataFrame:
     row = patient.model_dump()
     for col in MISSING_AS_ZERO:
@@ -95,11 +120,13 @@ def predict(
     ),
 ) -> PredictionResponse:
     state = request.app.state
-    probability = float(state.pipeline.predict_proba(to_dataframe(patient))[0, 1])
+    # Arredonda antes de comparar: a classe tem de ser coerente com a probabilidade exibida
+    # (sem isso, 0,49996 apareceria como 50,0% e seria classificado abaixo do limiar de 50%).
+    probability = round(float(state.pipeline.predict_proba(to_dataframe(patient))[0, 1]), 4)
     threshold = state.thresholds[mode]
     return PredictionResponse(
         prediction=int(probability >= threshold),
-        probability=round(probability, 4),
+        probability=probability,
         threshold=threshold,
         mode=mode,
         model=state.model_name,

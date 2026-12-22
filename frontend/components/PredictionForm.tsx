@@ -48,8 +48,14 @@ export function PredictionForm() {
     }
   }, [status.state]);
 
-  const onSubmit = async (patient: PatientInput) => {
+  /** Cancela a predição em andamento, para que uma resposta atrasada não apareça depois. */
+  const cancelPending = () => {
     abortRef.current?.abort();
+    abortRef.current = null;
+  };
+
+  const onSubmit = async (patient: PatientInput) => {
+    cancelPending();
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -60,6 +66,8 @@ export function PredictionForm() {
         highRecall ? "high_recall" : "default",
         controller.signal,
       );
+      // A resposta pode ter chegado depois de "Limpar"/"Exemplo" ou de um novo envio.
+      if (controller.signal.aborted) return;
       setStatus({ state: "success", result });
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -70,11 +78,13 @@ export function PredictionForm() {
   };
 
   const fillExample = (key: keyof typeof EXAMPLES) => {
+    cancelPending();
     reset(EXAMPLES[key].values);
     setStatus({ state: "idle" });
   };
 
   const clear = () => {
+    cancelPending();
     reset(EMPTY_VALUES);
     setStatus({ state: "idle" });
   };

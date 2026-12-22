@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -69,6 +71,23 @@ def test_threshold_changes_prediction_between_modes(client):
         state.pipeline = original
 
 
+def test_prediction_is_consistent_with_rounded_probability(client):
+    # 0,49996 é exibido como 0,5: a classe tem de seguir o valor exibido, não o bruto.
+    class FixedProba:
+        def predict_proba(self, X):
+            return np.array([[0.50004, 0.49996]])
+
+    state = client.app.state
+    original = state.pipeline
+    state.pipeline = FixedProba()
+    try:
+        body = client.post("/predict", json=HIGH_RISK).json()
+        assert body["probability"] == 0.5
+        assert body["prediction"] == 1
+    finally:
+        state.pipeline = original
+
+
 def test_missing_cholesterol_is_accepted_and_raises_risk(client):
     with_chol = client.post("/predict", json=LOW_RISK).json()["probability"]
     without_chol = client.post("/predict", json={**LOW_RISK, "Cholesterol": None}).json()["probability"]
@@ -97,6 +116,37 @@ def test_invalid_values_are_rejected(client, field, value):
     r = client.post("/predict", json={**HIGH_RISK, field: value})
     assert r.status_code == 422
     assert r.json()["detail"][0]["loc"][-1] == field
+
+
+@pytest.mark.parametrize("field, value", [
+    ("Age", "58"),          # string numérica
+    ("Age", 58.0),          # float onde se espera inteiro
+    ("FastingBS", True),    # booleano onde se espera 0/1
+    ("MaxHR", "120"),
+    ("Oldpeak", "1.5"),
+])
+def test_implicit_type_coercion_is_rejected(client, field, value):
+    # Modo estrito: o contrato é o mesmo do zod no frontend.
+    r = client.post("/predict", json={**HIGH_RISK, field: value})
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"][-1] == field
+
+
+def test_integer_oldpeak_is_accepted(client):
+    # O frontend envia Oldpeak = 0 (e não 0.0); o modo estrito não pode recusar isso.
+    assert client.post("/predict", json={**HIGH_RISK, "Oldpeak": 0}).status_code == 200
+
+
+@pytest.mark.parametrize("field", ["Oldpeak", "Age", "Cholesterol"])
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_numbers_are_rejected_with_422(client, field, literal):
+    # O json do Python aceita NaN/Infinity; antes isso virava 500 ao serializar o erro.
+    body = json.dumps({**HIGH_RISK, field: 0}).replace(f'"{field}": 0', f'"{field}": {literal}')
+    r = client.post("/predict", content=body, headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    error = r.json()["detail"][0]
+    assert error["loc"][-1] == field
+    assert isinstance(error["input"], str)
 
 
 def test_missing_required_field_is_rejected(client):
