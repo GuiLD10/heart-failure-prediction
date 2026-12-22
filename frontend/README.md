@@ -47,13 +47,13 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-| Script | O que faz |
-|---|---|
-| `npm run dev` | servidor de desenvolvimento |
-| `npm run build` / `npm start` | build e servidor de produção |
-| `npm test` | testes (Vitest) |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | gera os tipos de rotas e roda `tsc` |
-| `npm run format` / `format:check` | Prettier |
+| Script                            | O que faz                           |
+| --------------------------------- | ----------------------------------- |
+| `npm run dev`                     | servidor de desenvolvimento         |
+| `npm run build` / `npm start`     | build e servidor de produção        |
+| `npm test`                        | testes (Vitest)                     |
+| `npm run lint`                    | ESLint                              |
+| `npm run typecheck`               | gera os tipos de rotas e roda `tsc` |
+| `npm run format` / `format:check` | Prettier                            |
 
 > O `.npmrc` usa `legacy-peer-deps=true`: o `eslint-config-next` 16.5 traz um plugin que ainda declara suporte apenas ao ESLint ≤ 9, e o npm 10.9 falha ao resolver esse conflito. Pode ser removido quando o plugin for atualizado.
