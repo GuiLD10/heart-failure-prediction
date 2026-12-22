@@ -81,7 +81,7 @@ python backend/scripts/check_model.py
 | `POST` | `/predict` | recebe as 11 variáveis e retorna `prediction` (0/1) e `probability` |
 | `GET` | `/metrics` | métricas de todos os modelos (conteúdo de `metrics.json`) |
 
-O corpo do `/predict` usa os mesmos nomes das colunas do dataset, validados pelo Pydantic: faixas plausíveis nas numéricas e valores permitidos nas categóricas. Campos extras são rejeitados. `RestingBP` e `Cholesterol` aceitam `null` quando o exame não foi feito.
+O corpo do `/predict` usa os mesmos nomes das colunas do dataset, validados pelo Pydantic: faixas plausíveis nas numéricas e valores permitidos nas categóricas. Campos extras e conversões implícitas de tipo (`"58"`, `true`, `58.0` em campo inteiro) são rejeitados, como no zod do frontend. `RestingBP` e `Cholesterol` aceitam `null` quando o exame não foi feito.
 
 ```json
 POST /predict?mode=default
@@ -112,8 +112,8 @@ Detalhes de arquitetura em [`frontend/README.md`](frontend/README.md).
 
 ## Qualidade
 
-- **Backend:** 24 testes com pytest (endpoints, validação, limiares, CORS) e verificação do pipeline salvo contra as métricas gravadas.
-- **Frontend:** 31 testes com Vitest + Testing Library (schema, Route Handler, formulário, resultado), ESLint, Prettier e checagem de tipos.
+- **Backend:** 40 testes com pytest (endpoints, validação, tipos estritos, NaN/Infinity, limiares, CORS) e verificação do pipeline salvo contra as métricas gravadas.
+- **Frontend:** 33 testes com Vitest + Testing Library (schema, Route Handler, formulário, resultado), ESLint, Prettier e checagem de tipos.
 - **CI:** GitHub Actions roda tudo isso, mais o build do Next, a cada push e pull request (`.github/workflows/ci.yml`).
 
 ## Como rodar

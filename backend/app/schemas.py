@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class PatientInput(BaseModel):
@@ -12,9 +12,14 @@ class PatientInput(BaseModel):
     largos que os valores observados no dataset. `RestingBP` e `Cholesterol`
     aceitam `null` quando o exame não foi feito; o pipeline imputa a mediana
     do treino (e, no colesterol, ativa o indicador de faltante).
+
+    Modo estrito, como o zod do frontend: sem conversões implícitas
+    ("58" -> 58, true -> 1, 58.0 -> 58 são rejeitados). Inteiros continuam
+    aceitos em `Oldpeak` (float).
     """
 
     model_config = ConfigDict(
+        strict=True,
         extra="forbid",
         json_schema_extra={
             "examples": [
@@ -54,6 +59,14 @@ class PatientInput(BaseModel):
     ExerciseAngina: Literal["Y", "N"] = Field(description="Angina induzida por exercício: Y ou N")
     Oldpeak: float = Field(ge=-3.0, le=7.0, description="Depressão do segmento ST (mm)")
     ST_Slope: Literal["Up", "Flat", "Down"] = Field(description="Inclinação do segmento ST: Up, Flat ou Down")
+
+    @field_validator("FastingBS", mode="before")
+    @classmethod
+    def _reject_bool(cls, value: object) -> object:
+        # Em Python True == 1, então Literal[0, 1] aceitaria true/false mesmo em modo estrito.
+        if isinstance(value, bool):
+            raise ValueError("Use 0 ou 1, não booleano")
+        return value
 
 
 class PredictionResponse(BaseModel):

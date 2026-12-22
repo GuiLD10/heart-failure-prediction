@@ -83,6 +83,35 @@ describe("PredictionForm", () => {
     });
   });
 
+  it.each([
+    ["Limpar", "Limpar"],
+    ["outro exemplo", "Exemplo de risco baixo"],
+  ])("descarta a resposta que chega depois de %s durante o carregamento", async (_, buttonName) => {
+    // A resposta só chega quando o teste quiser, e o mock ignora o AbortSignal de propósito:
+    // o componente precisa descartá-la mesmo assim.
+    let respond!: (response: Response) => void;
+    fetchMock.mockReturnValue(new Promise<Response>((resolve) => (respond = resolve)));
+    const user = userEvent.setup();
+    render(<PredictionForm />);
+
+    await user.click(screen.getByRole("button", { name: "Exemplo de risco alto" }));
+    await user.click(screen.getByRole("button", { name: "Calcular risco" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.getByRole("button", { name: "Calculando…" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: buttonName }));
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
+
+    respond(jsonResponse(POSITIVE_RESULT));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Calcular risco" })).toBeEnabled(),
+    );
+    // Dá tempo para a promessa resolvida propagar antes de verificar a ausência do resultado.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole("heading", { name: /risco elevado/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/O resultado aparece aqui/)).toBeInTheDocument();
+  });
+
   it("mostra a mensagem de erro quando o servidor falha", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ error: "Serviço de predição indisponível." }, 502));
     const user = userEvent.setup();
