@@ -122,10 +122,10 @@ def test_metrics(client):
 
 def test_cors_allows_local_frontend(client):
     r = client.options("/predict", headers={
-        "Origin": "http://localhost:5173",
+        "Origin": "http://localhost:3000",
         "Access-Control-Request-Method": "POST",
     })
-    assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
 
 
 def test_cors_blocks_unknown_origin(client):

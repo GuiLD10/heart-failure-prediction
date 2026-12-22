@@ -1,6 +1,6 @@
 # Heart Failure Prediction
 
-Predição de doença cardíaca com Machine Learning (Naive Bayes, KNN e outros), com API em FastAPI e interface web em React.
+Predição de doença cardíaca com Machine Learning (Naive Bayes, KNN e outros), com API em FastAPI e interface web em Next.js (React).
 
 > Projeto educacional. Não substitui avaliação médica.
 
@@ -15,7 +15,8 @@ Reimplementação individual, com melhorias, de um projeto feito originalmente e
 ```
 ├── notebooks/      # experimentos (EDA, modelos)
 ├── backend/        # API FastAPI + pipeline salvo
-├── frontend/       # React + Vite + TypeScript
+├── frontend/       # Next.js (App Router) + TypeScript
+├── .github/        # CI (GitHub Actions)
 └── data/           # dataset
 ```
 
@@ -97,7 +98,23 @@ POST /predict?mode=default
 
 Use `mode=high_recall` para o limiar 0,4, que reduz falsos negativos.
 
-Variáveis de ambiente: `CORS_ORIGINS` (lista separada por vírgula; padrão `http://localhost:5173`) e `MODELS_DIR` (padrão `backend/models`).
+Variáveis de ambiente: `CORS_ORIGINS` (lista separada por vírgula; padrão `http://localhost:3000`) e `MODELS_DIR` (padrão `backend/models`).
+
+## Interface web (Next.js)
+
+Duas páginas: **Predição** (formulário com os 11 campos, resultado com probabilidade, limiar e modo que prioriza recall) e **Comparação de modelos** (modelo final, matrizes de confusão, gráfico de pontos com desvio da validação cruzada e tabelas).
+
+- O navegador só conversa com o Next. Uma Route Handler (`/api/predict`) valida os dados com zod e repassa à API, então não há CORS e a URL da API não fica exposta.
+- A página de métricas é um Server Component que busca `GET /metrics` no servidor, com streaming.
+- Validação no formulário espelha o Pydantic; estados de carregamento e erro; layout responsivo; modo claro e escuro; aviso de projeto educacional fixo.
+
+Detalhes de arquitetura em [`frontend/README.md`](frontend/README.md).
+
+## Qualidade
+
+- **Backend:** 24 testes com pytest (endpoints, validação, limiares, CORS) e verificação do pipeline salvo contra as métricas gravadas.
+- **Frontend:** 31 testes com Vitest + Testing Library (schema, Route Handler, formulário, resultado), ESLint, Prettier e checagem de tipos.
+- **CI:** GitHub Actions roda tudo isso, mais o build do Next, a cada push e pull request (`.github/workflows/ci.yml`).
 
 ## Como rodar
 
@@ -119,4 +136,14 @@ uvicorn app.main:app --reload    # http://localhost:8000/docs
 pytest                           # testes da API
 ```
 
-*(Em construção: a interface web será adicionada na próxima fase.)*
+### Interface web
+
+Com a API rodando, em outro terminal:
+
+```bash
+cd frontend
+cp .env.example .env.local       # API_URL=http://localhost:8000
+npm install
+npm run dev                      # http://localhost:3000
+npm test                         # testes do frontend
+```

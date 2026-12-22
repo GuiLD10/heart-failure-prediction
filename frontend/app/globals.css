@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de cor por papel (não por valor). Claro e escuro são escolhidos
+ * separadamente; as cores de série do gráfico foram validadas para daltonismo
+ * e contraste nos dois modos.
+ */
+:root {
+  color-scheme: light;
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f5;
+  --ink: #191919;
+  --ink-2: #5c5c5c;
+  --border: rgba(11, 11, 11, 0.1);
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --accent: #1b64be;
+  --accent-ink: #ffffff;
+  --focus: #257de0;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --good: #0aac23;
+  --critical: #dc3c3d;
+  --warning-bg: #fff6e0;
+  --warning-border: #f2c34c;
+  --danger-bg: #fdecec;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --surface-2: #222222;
+    --ink: #efefef;
+    --ink-2: #a3a3a3;
+    --border: rgba(255, 255, 255, 0.1);
+    --grid: #303030;
+    --axis: #474747;
+    --accent: #338ced;
+    --accent-ink: #0b0b0b;
+    --focus: #519ced;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --good: #0aac23;
+    --critical: #eb6263;
+    --warning-bg: #2a2210;
+    --warning-border: #8a6a12;
+    --danger-bg: #2c1515;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-border: var(--border);
+  --color-grid: var(--grid);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-good: var(--good);
+  --color-critical: var(--critical);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-danger-bg: var(--danger-bg);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

@@ -24,7 +24,7 @@ from .schemas import HealthResponse, PatientInput, PredictionResponse
 logger = logging.getLogger("heart_api")
 
 MODELS_DIR = Path(os.getenv("MODELS_DIR", Path(__file__).resolve().parents[1] / "models"))
-CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
 # Ordem das colunas usada no treino
 FEATURES = [
